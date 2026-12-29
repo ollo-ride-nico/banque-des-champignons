@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Banque des Champignons</title>
+<meta name="theme-color" content="#1f4d33">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Champignons">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1d15);--ink:light-dark(#18281e,#eef3ec);--soft:light-dark(#5b6b60,#a9b8ad);--forest:#1f4d33;--moss:light-dark(#e8f1e3,#18301f);--red:#d23a2e;--line:light-dark(#dfe7da,#2a4232)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:0 18px;font-weight:700;cursor:pointer;background:var(--moss);color:var(--ink)}
+button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.primary{background:var(--red);color:#fff}
+input{font-size:18px;min-height:52px;width:100%;border:2px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);color:var(--ink)}
+input[type=file]{padding:12px;min-height:0;font-size:15px}
+main{max-width:640px;margin:0 auto;padding:0 16px 48px}
+.hidden{display:none!important}
+.muted{color:var(--soft);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.panel{display:grid;gap:10px;padding:16px;border:2px solid var(--line);border-radius:18px}
+.panel h3{font-size:20px}
+section{padding-top:20px;display:grid;gap:18px}
+h2{font-size:24px}
+header{background:var(--forest);color:#fff;overflow:hidden;padding-top:env(safe-area-inset-top)}
+header .in{max-width:640px;margin:0 auto;padding:18px 16px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+header h1{font-size:clamp(28px,8vw,42px);padding-bottom:20px}
+header a{color:#fff;text-decoration:none}
+header svg{width:130px;flex:none;display:block}
+#status{background:#fff3d6;color:#5a4300;padding:10px 16px;font-size:15px;text-align:center}
+.scan{min-height:88px;border-radius:20px;font:600 24px Fredoka,sans-serif}
+.kid{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;border-radius:16px;background:var(--moss);text-decoration:none;color:inherit}
+.kid b{font:600 22px Fredoka,sans-serif}
+.bal{background:var(--forest);color:#fff;border-radius:24px;padding:22px}
+.bal .name{font:600 22px Fredoka,sans-serif;opacity:.9}
+.bal .big{font-size:clamp(56px,18vw,88px);display:flex;align-items:center;gap:10px;margin-top:6px}
+.bal .big svg{width:.8em;height:.8em}
+.bal .eur{font-size:18px;opacity:.85}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.acts button{min-height:76px;font:600 18px Fredoka,sans-serif;border:2px solid transparent;padding:0 8px}
+.acts button[aria-pressed=true]{border-color:var(--red);background:var(--bg)}
+.prev{font:600 20px Fredoka,sans-serif;color:var(--red);min-height:26px}
+.prev.bad{color:#a15c00}
+.op{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.op .amt{font:600 20px Fredoka,sans-serif;white-space:nowrap}
+.op .amt.p{color:#2e7d4a}.op .amt.n{color:var(--red)}
+.op.off{opacity:.45;text-decoration:line-through}
+.op button{min-height:40px;font-size:14px;padding:0 12px}
+#goals{display:grid;gap:10px}
+.goal{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:14px;border-radius:20px;background:var(--moss);align-items:center}
+.goal img,.goal .ph{width:104px;height:104px;object-fit:cover;border-radius:14px;background:#fff;display:grid;place-items:center}
+.goal h3{font-size:20px}
+.goal .pct{font:700 28px Fredoka,sans-serif;color:var(--red)}
+.goal.ok .pct{color:#2e7d4a}
+.bar{height:18px;border-radius:9px;background:var(--bg);overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--red);border-radius:9px;transition:width .8s}
+.goal.ok .bar i{background:#2e7d4a}
+details.panel summary{font:600 18px Fredoka,sans-serif;cursor:pointer}
+label.f{display:grid;gap:6px;font-weight:700}
+.rain span{position:fixed;top:-40px;font-size:32px;animation:fall 1.6s ease-in forwards;pointer-events:none;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(260deg)}}
+#scanner{position:fixed;inset:0;background:#000;z-index:20;display:grid;place-items:center}
+#scanner video{width:100%;height:100%;object-fit:cover}
+#scanner .frame{position:absolute;width:min(70vw,320px);aspect-ratio:1;border:4px solid #fff;border-radius:24px;box-shadow:0 0 0 100vmax #0007}
+#scanner p{position:absolute;top:calc(24px + env(safe-area-inset-top));left:0;right:0;text-align:center;color:#fff;font:600 20px Fredoka,sans-serif;margin:0}
+#scanner button{position:absolute;bottom:calc(32px + env(safe-area-inset-bottom))}
+dialog{border:0;border-radius:20px;padding:22px;max-width:420px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <h1><a href="#">Banque des Champignons</a></h1>
+    <svg viewBox="0 0 160 120" aria-hidden="true">
+      <path d="M0 120 Q60 70 160 100 V120Z" fill="#2e6b45"/>
+      <rect x="40" y="62" width="34" height="50" rx="12" fill="#f4ead8"/>
+      <path d="M2 66 A55 48 0 0 1 112 66 Z" fill="#d23a2e"/>
+      <circle cx="30" cy="48" r="9" fill="#fff"/><circle cx="60" cy="30" r="10" fill="#fff"/><circle cx="88" cy="50" r="8" fill="#fff"/><circle cx="56" cy="56" r="5" fill="#fff"/>
+      <rect x="118" y="88" width="16" height="22" rx="6" fill="#f4ead8"/>
+      <path d="M100 90 A26 22 0 0 1 152 90 Z" fill="#d23a2e"/>
+      <circle cx="116" cy="82" r="4" fill="#fff"/><circle cx="134" cy="76" r="5" fill="#fff"/>
+    </svg>
+  </div>
+</header>
+<div id="status" class="hidden"></div>
+
+<main>
+<section id="v-login" class="hidden">
+  <h2 id="loginTitle">Connexion des parents</h2>
+  <p class="muted" id="loginHelp" style="margin:0"></p>
+  <form id="loginForm" class="panel">
+    <label class="f" id="lNomWrap">Ton prénom<input id="lNom" autocomplete="name"></label>
+    <label class="f">Identifiant<input id="lLogin" autocomplete="username" autocapitalize="none"></label>
+    <label class="f">Mot de passe<input id="lPass" type="password" autocomplete="current-password"></label>
+    <button class="primary" type="submit" id="lBtn">Se connecter</button>
+  </form>
+</section>
+
+<section id="v-home" class="hidden">
+  <button class="primary scan" type="button" id="scanBtn">Scanner une carte</button>
+  <div>
+    <h2 style="margin-bottom:10px">Les comptes</h2>
+    <div id="kids" style="display:grid;gap:10px"></div>
+  </div>
+  <form class="row" id="addForm" style="flex-wrap:nowrap">
+    <input id="prenom" placeholder="Prénom de l'enfant" autocomplete="off" required>
+    <button class="primary" type="submit">Ajouter</button>
+  </form>
+  <div class="row"><a href="#reglages"><button type="button">Réglages</button></a></div>
+</section>
+
+<section id="v-compte" class="hidden">
+  <div class="bal">
+    <div class="name" id="cName"></div>
+    <div class="big"><span id="cSolde">0</span><svg viewBox="0 0 40 40" aria-label="champignons"><rect x="14" y="18" width="12" height="18" rx="5" fill="#f4ead8"/><path d="M2 21A18 16 0 0 1 38 21Z" fill="#d23a2e"/><circle cx="12" cy="15" r="3" fill="#fff"/><circle cx="22" cy="9" r="3.5" fill="#fff"/><circle cx="29" cy="16" r="2.5" fill="#fff"/></svg></div>
+    <div class="eur" id="cEur"></div>
+  </div>
+
+  <div>
+    <h2 style="margin-bottom:10px">Ses objectifs</h2>
+    <div id="goals"></div>
+  </div>
+  <details class="panel" id="addGoal">
+    <summary>Ajouter un objectif</summary>
+    <input id="gNom" placeholder="Ce qu'il veut (ex. pack de circuits)" autocomplete="off">
+    <input id="gPrix" type="number" inputmode="decimal" min="0.25" step="0.01" placeholder="Prix en €">
+    <label class="muted" for="gPhoto">Photo : prends la boîte en photo ou choisis une capture d'écran de la boutique</label>
+    <input id="gPhoto" type="file" accept="image/*">
+    <button class="primary" type="button" id="gOk">Ajouter l'objectif</button>
+  </details>
+
+  <div class="acts">
+    <button type="button" data-p="travail" aria-pressed="false">Il a travaillé</button>
+    <button type="button" data-p="prime" aria-pressed="false">Prime</button>
+    <button type="button" data-p="achat" aria-pressed="false">Il achète</button>
+  </div>
+
+  <div class="panel hidden" id="p-travail">
+    <h3>Temps de travail</h3>
+    <div class="row"><button type="button" data-min="15">15 min</button><button type="button" data-min="30">30 min</button><button type="button" data-min="60">1 h</button><button type="button" data-min="120">2 h</button></div>
+    <input id="minutes" type="number" inputmode="numeric" min="1" placeholder="Minutes travaillées">
+    <input id="noteT" placeholder="Ce qu'il a fait (facultatif)" autocomplete="off">
+    <div class="prev" id="prevT"></div>
+    <button class="primary" type="button" id="okT">Créditer</button>
+  </div>
+  <div class="panel hidden" id="p-prime">
+    <h3>Prime</h3>
+    <div class="row"><button type="button" data-eur="2">+2 €</button><button type="button" data-eur="5">+5 €</button><button type="button" data-eur="10">+10 €</button></div>
+    <input id="primeEur" type="number" inputmode="decimal" min="0.25" step="0.25" placeholder="Montant libre en €">
+    <input id="noteP" placeholder="Pourquoi ? (facultatif)" autocomplete="off">
+    <div class="prev" id="prevP"></div>
+    <button class="primary" type="button" id="okP">Donner la prime</button>
+  </div>
+  <div class="panel hidden" id="p-achat">
+    <h3>Achat</h3>
+    <input id="prix" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Prix en €">
+    <input id="noteA" placeholder="Qu'est-ce qu'il achète ? (facultatif)" autocomplete="off">
+    <div class="prev" id="prevA"></div>
+    <button class="primary" type="button" id="okA">Payer avec les champignons</button>
+  </div>
+
+  <div>
+    <h2 style="margin-bottom:4px">Historique</h2>
+    <div id="hist"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Sa carte</h3>
+    <p class="muted" style="margin:0">Visuel au format carte bancaire (85,6 × 54 mm, 300 dpi) à importer dans le logiciel Edikio.</p>
+    <div class="row">
+      <button type="button" id="mkCard">Préparer la carte</button>
+      <button type="button" id="newCard">Carte perdue : en faire une nouvelle</button>
+    </div>
+    <img id="cardImg" alt="Aperçu de la carte" class="hidden" style="width:100%;border-radius:14px;box-shadow:0 4px 16px #0003">
+    <div class="row hidden" id="cardDl"><a id="dlCard" download="carte.png"><button class="primary" type="button" tabindex="-1">Télécharger le PNG</button></a></div>
+  </div>
+</section>
+
+<section id="v-reglages" class="hidden">
+  <h2 style="font-size:28px">Réglages</h2>
+  <div class="panel">
+    <h3>Barème</h3>
+    <label class="f">Valeur d'un champignon (€)<input id="rEur" type="number" inputmode="decimal" step="0.05" min="0.05"></label>
+    <label class="f">Minutes de travail pour 1 champignon<input id="rMin" type="number" inputmode="numeric" step="1" min="1"></label>
+    <p class="prev" id="rPrev" style="margin:0"></p>
+    <button class="primary" type="button" id="rSave">Enregistrer le barème</button>
+  </div>
+  <div class="panel">
+    <h3>Parents</h3>
+    <div id="parents" class="muted"></div>
+    <details>
+      <summary style="font-weight:700;cursor:pointer;min-height:32px">Ajouter un parent</summary>
+      <div style="display:grid;gap:10px;margin-top:10px">
+        <input id="pNom" placeholder="Prénom" autocomplete="off">
+        <input id="pLogin" placeholder="Identifiant" autocomplete="off" autocapitalize="none">
+        <input id="pPass" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="new-password">
+        <button class="primary" type="button" id="pOk">Créer son accès</button>
+      </div>
+    </details>
+    <details>
+      <summary style="font-weight:700;cursor:pointer;min-height:32px">Changer mon mot de passe</summary>
+      <div style="display:grid;gap:10px;margin-top:10px">
+        <input id="mPass" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password">
+        <button type="button" id="mOk">Enregistrer</button>
+      </div>
+    </details>
+  </div>
+  <div class="panel">
+    <h3>Sauvegarde</h3>
+    <p class="muted" style="margin:0">Télécharge de temps en temps une copie des comptes (sans les photos).</p>
+    <div class="row"><a href="/api/sauvegarde" download><button type="button" tabindex="-1">Télécharger une sauvegarde</button></a></div>
+    <div id="importBox" class="hidden" style="display:grid;gap:8px">
+      <label class="f" for="impFile">Reprendre une sauvegarde (uniquement tant qu'aucun enfant n'est créé)</label>
+      <input id="impFile" type="file" accept=".json,application/json">
+    </div>
+  </div>
+  <div class="row"><a href="#"><button type="button">Retour</button></a><button type="button" id="logout">Se déconnecter</button></div>
+</section>
+</main>
+
+<div id="scanner" class="hidden">
+  <video id="video" playsinline muted></video>
+  <div class="frame"></div>
+  <p>Vise le QR code de la carte</p>
+  <button type="button" id="scanClose">Fermer</button>
+</div>
+
+<dialog id="dlg">
+  <p id="dlgTxt" style="font:600 20px/1.3 Fredoka,sans-serif;margin:0 0 18px"></p>
+  <div class="row" style="justify-content:flex-end"><button type="button" id="dlgNo">Annuler</button><button class="primary" type="button" id="dlgYes">Confirmer</button></div>
+</dialog>
+<div class="rain" id="rain"></div>
+
+<script src="/vendor/jsQR.js"></script>
+<script src="/vendor/qrcode.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

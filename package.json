@@ -1,0 +1,9 @@
+{
+  "name": "banque-des-champignons",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Banque familiale des champignons",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22.5" }
+}
