@@ -44,6 +44,26 @@ function importData(d) {
   } catch (e) { db.exec('ROLLBACK'); throw e; }
 }
 
+/* ---------- copie quotidienne de la base (30 gardées) ---------- */
+const COPIES = path.join(DATA, 'sauvegardes');
+function copieDuJour() {
+  try {
+    if (!one('SELECT 1 x FROM enfants')) return;
+    fs.mkdirSync(COPIES, { recursive: true });
+    const f = path.join(COPIES, `banque-${new Date().toISOString().slice(0, 10)}.sqlite`);
+    if (!fs.existsSync(f)) run('VACUUM INTO ?', f);
+    for (const x of fs.readdirSync(COPIES).filter(x => /^banque-[\d-]+\.sqlite$/.test(x)).sort().slice(0, -30)) fs.rmSync(path.join(COPIES, x));
+  } catch (e) { console.error('Copie quotidienne impossible :', e.message); }
+}
+copieDuJour();
+setInterval(copieDuJour, 3600000).unref();
+
+/* ---------- mots de passe faux : 8 essais par quart d'heure et par adresse ---------- */
+const essais = new Map();
+const adresse = req => String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress;
+const echecs = ip => { const l = (essais.get(ip) || []).filter(t => Date.now() - t < 900000); l.length ? essais.set(ip, l) : essais.delete(ip); return l; };
+setInterval(() => { for (const ip of essais.keys()) echecs(ip); }, 900000).unref();
+
 /* ---------- temps réel (SSE) ---------- */
 const clients = new Set();
 const notify = () => { for (const c of clients) c.write('data: change\n\n'); };
@@ -94,11 +114,12 @@ async function api(req, res, url) {
   }
 
   if (p === '/api/connexion' && m === 'POST') {
-    const b = await body(req);
+    const b = await body(req), ip = adresse(req);
+    if (echecs(ip).length >= 8) return send(res, 429, { err: 'Trop d\'essais. Réessaie dans un quart d\'heure.' });
     const u = one('SELECT * FROM users WHERE login=?', str(b.login, 40).toLowerCase());
     const ok = u && crypto.timingSafeEqual(Buffer.from(hash(String(b.pass || ''), u.salt), 'hex'), Buffer.from(u.hash, 'hex'));
-    if (!ok) { await new Promise(r => setTimeout(r, 1200)); return send(res, 401, { err: 'Identifiant ou mot de passe incorrect' }); }
-    login(req, res, u); return send(res, 200, { ok: true });
+    if (!ok) { essais.set(ip, [...echecs(ip), Date.now()]); await new Promise(r => setTimeout(r, 1200)); return send(res, 401, { err: 'Identifiant ou mot de passe incorrect' }); }
+    essais.delete(ip); login(req, res, u); return send(res, 200, { ok: true });
   }
 
   if (!me) return send(res, 401, { err: 'Non connecté' });
@@ -238,8 +259,10 @@ async function api(req, res, url) {
 }
 
 http.createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://x');
   res.setHeader('x-content-type-options', 'nosniff');
+  res.setHeader('x-robots-tag', 'noindex, nofollow');
+  let url;
+  try { url = new URL(req.url, 'http://x'); } catch { res.writeHead(400); return res.end(); }   // adresse mal formée
   try {
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     if (url.pathname.startsWith('/photos/')) {
